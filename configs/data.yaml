@@ -1,0 +1,14 @@
+# Settings of the data pipeline (Step 2). Change values here, not in the code.
+dataset_id: chehablab/NIHChestXR
+dataset_split: train
+seed: 42
+split:
+  mode: patient_random     # fallback of spec 5.3 (the HF copy has no official test list)
+  test_frac: 0.20          # of all patients
+  val_frac: 0.20           # of the patients that remain after the test split
+subset_frac: 0.10          # 10% condition: share of TRAIN patients
+max_valid_age: 100         # older ages are flagged as impossible
+min_prevalence: 0.02       # rule for the in-depth pathologies (train set)
+# Fixed BEFORE any training and never changed afterwards. Must have prevalence >= min_prevalence.
+five_pathologies: [Effusion, Infiltration, Atelectasis, Cardiomegaly, Pneumothorax]
+out_dir: results/data

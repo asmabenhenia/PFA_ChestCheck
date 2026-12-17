@@ -41,3 +41,6 @@ __pycache__/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Step 2 outputs
+data_metadata_clean.csv
