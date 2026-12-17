@@ -1,0 +1,43 @@
+# Data and images (spec: no data or images in Git)
+data/
+*.png
+*.jpg
+*.jpeg
+*.dcm
+*.parquet
+*.arrow
+# but keep figures you choose to put in docs/figures
+!docs/figures/*.png
+
+# Large files: model weights, checkpoints, extracted features
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+checkpoints/
+features/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Dataset - keep it out of GitHub
+NIHChestXR/
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/

@@ -1,4 +1,12 @@
+# torch and torchvision are not listed: Colab already provides them with GPU support.
 torchxrayvision
 open_clip_torch
 transformers
 huggingface_hub
+timm
+datasets
+scikit-learn
+pandas
+matplotlib
+pyyaml
+pytest
