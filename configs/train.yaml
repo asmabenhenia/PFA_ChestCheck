@@ -1,0 +1,9 @@
+# Same protocol for every model (fair comparison). Seed and paths come from data.yaml.
+batch_size: 32
+max_epochs: 10
+patience: 3            # early stopping on validation mean AUROC
+lr: 0.0001             # Adam, full fine-tuning (convention, not fixed by the spec)
+weight_decay: 0.0
+amp: true              # mixed precision on GPU (faster, less memory)
+num_workers: 2
+txv_weights: densenet121-res224-pc   # never all / nih / rsna (NIH leakage)
