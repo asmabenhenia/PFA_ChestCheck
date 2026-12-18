@@ -1,0 +1,2 @@
+run,model,frac,seed,best_epoch,best_val_auroc,n_train,minutes,ckpt,torch
+resnet50_10,resnet50,10,42,6,0.72104,6758,9.1,/kaggle/working/ckpt/resnet50_10/best.pt,2.11.0+cu130

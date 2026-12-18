@@ -16,7 +16,9 @@ def extract_clip_features(model, preprocess, hf_ds, df, out_path, device, batch_
     loader = make_loader(hf_ds, df, preprocess, batch_size=batch_size, shuffle=False)
     feats = []
     for x, _ in loader:
-        feats.append(model.encode_image(x.to(device)).float().cpu().numpy())
+        with torch.autocast(device_type=device.type, enabled=device.type == "cuda"):
+            f = model.encode_image(x.to(device, non_blocking=True))
+        feats.append(f.float().cpu().numpy())
     feats = np.concatenate(feats)
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)

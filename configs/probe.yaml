@@ -1,0 +1,6 @@
+# BiomedCLIP linear probe (Step 4). Seed and paths come from data.yaml.
+lr: 0.001
+batch_size: 256
+max_epochs: 200
+patience: 10          # early stopping on validation mean AUROC
+l2_normalize: true    # scale every 512-d feature vector to length 1 (same for 10% and 100%)
