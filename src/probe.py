@@ -13,7 +13,7 @@ from torch import nn
 from src.data import (PATHOLOGIES, add_label_columns, build_all, clean_metadata,
                       load_hf_dataset, load_splits, rows_of)
 from src.metrics import mean_auroc, per_class_auroc
-from src.train import set_seed
+from src.train import append_run, set_seed
 
 
 def run_probe(cfg: dict, frac: int, ckpt_dir: str, feats_path: str) -> dict:
@@ -94,11 +94,6 @@ def run_probe(cfg: dict, frac: int, ckpt_dir: str, feats_path: str) -> dict:
     res = Path("results"); (res / "runs").mkdir(parents=True, exist_ok=True)
     (res / "runs" / f"{name}.json").write_text(json.dumps({**info, "val_auroc_per_pathology": per_class,
                                                             "config": cfg}, indent=2))
-    new = not (res / "runs.csv").exists()
-    with open(res / "runs.csv", "a", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=list(info))
-        if new:
-            wr.writeheader()
-        wr.writerow(info)
+    append_run(res / "runs.csv", info)
     print(json.dumps(info, indent=2))
     return info

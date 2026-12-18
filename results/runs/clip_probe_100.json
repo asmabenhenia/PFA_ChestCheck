@@ -1,0 +1,54 @@
+{
+  "run": "clip_probe_100",
+  "model": "clip_probe",
+  "frac": 100,
+  "seed": 42,
+  "best_epoch": 125,
+  "best_val_auroc": 0.77975,
+  "n_train": 72091,
+  "minutes": 0.8,
+  "ckpt": "/kaggle/working/ckpt/clip_probe_100/best.pt",
+  "torch": "2.11.0+cu130",
+  "val_auroc_per_pathology": {
+    "Atelectasis": 0.7496604587233076,
+    "Cardiomegaly": 0.8593690116195349,
+    "Effusion": 0.8422257068712433,
+    "Infiltration": 0.6782099494535333,
+    "Mass": 0.7704545663746094,
+    "Nodule": 0.671378633386534,
+    "Pneumonia": 0.7223578348360865,
+    "Pneumothorax": 0.8316760369723393,
+    "Consolidation": 0.7938687597612384,
+    "Edema": 0.8716342978644026,
+    "Emphysema": 0.8002788314950222,
+    "Fibrosis": 0.7463914961908888,
+    "Pleural Thickening": 0.7605882827157597,
+    "Hernia": 0.818342151675485
+  },
+  "config": {
+    "dataset_id": "chehablab/NIHChestXR",
+    "dataset_split": "train",
+    "seed": 42,
+    "split": {
+      "mode": "patient_random",
+      "test_frac": 0.2,
+      "val_frac": 0.2
+    },
+    "subset_frac": 0.1,
+    "max_valid_age": 100,
+    "min_prevalence": 0.02,
+    "five_pathologies": [
+      "Effusion",
+      "Infiltration",
+      "Atelectasis",
+      "Cardiomegaly",
+      "Pneumothorax"
+    ],
+    "out_dir": "results/data",
+    "lr": 0.001,
+    "batch_size": 256,
+    "max_epochs": 200,
+    "patience": 10,
+    "l2_normalize": true
+  }
+}

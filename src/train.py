@@ -28,6 +28,17 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
 
 
+def append_run(csv_path, info: dict) -> None:
+    """Add a row to runs.csv; a re-run of the same configuration replaces its old row."""
+    rows = []
+    if Path(csv_path).exists():
+        rows = [r for r in csv.DictReader(open(csv_path, newline="")) if r["run"] != info["run"]]
+    rows.append({k: str(v) for k, v in info.items()})
+    with open(csv_path, "w", newline="") as f:
+        wr = csv.DictWriter(f, fieldnames=list(info))
+        wr.writeheader(); wr.writerows(rows)
+
+
 def build_model(name: str, txv_weights: str):
     """Model with a fresh 14-output head that returns LOGITS."""
     if name == "resnet50":
@@ -140,13 +151,7 @@ def run(cfg: dict, model_name: str, frac: int, ckpt_dir: str) -> dict:
             "torch": torch.__version__}
     (res_dir / "runs" / f"{name}.json").write_text(json.dumps({**info, "val_auroc_per_pathology": per_class,
                                                                 "config": cfg}, indent=2))
-    csv_path = res_dir / "runs.csv"
-    new = not csv_path.exists()
-    with open(csv_path, "a", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=list(info))
-        if new:
-            wr.writeheader()
-        wr.writerow(info)
+    append_run(res_dir / "runs.csv", info)
     (ckpt_dir / "last.pt").unlink(missing_ok=True)  # finished: the big resume file is not needed
     print(json.dumps(info, indent=2))
     return info
