@@ -17,7 +17,7 @@ import torch
 import yaml
 from torch import nn
 
-from src.data import (PATHOLOGIES, add_label_columns, clean_metadata, load_hf_dataset,
+from src.data import (PATHOLOGIES, add_label_columns, build_all, clean_metadata, load_hf_dataset,
                       load_splits, rows_of)
 from src.dataset import make_loader
 from src.metrics import mean_auroc, per_class_auroc
@@ -69,9 +69,13 @@ def run(cfg: dict, model_name: str, frac: int, ckpt_dir: str) -> dict:
 
     # --- data: same cleaning + labels as Step 2, then the saved patient splits
     ds, df_raw = load_hf_dataset(cfg["dataset_id"], cfg["dataset_split"])
+    splits_csv = Path(cfg["out_dir"]) / "splits.csv"
+    if not splits_csv.exists():  # e.g. fresh clone: results/data was not committed
+        print("splits.csv not found: rebuilding it (same seed, so identical to Step 2)")
+        build_all(df_raw, cfg)
     df, _ = clean_metadata(df_raw, cfg["max_valid_age"])
     df = add_label_columns(df)
-    splits, subset = load_splits(Path(cfg["out_dir"]) / "splits.csv")
+    splits, subset = load_splits(splits_csv)
     train_patients = subset if frac == 10 else splits["train"]
     train_df, val_df = rows_of(df, train_patients), rows_of(df, splits["val"])
     weights = json.load(open(Path(cfg["out_dir"]) / "class_weights.json"))
