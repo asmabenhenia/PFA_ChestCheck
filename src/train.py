@@ -147,5 +147,6 @@ def run(cfg: dict, model_name: str, frac: int, ckpt_dir: str) -> dict:
         if new:
             wr.writeheader()
         wr.writerow(info)
+    (ckpt_dir / "last.pt").unlink(missing_ok=True)  # finished: the big resume file is not needed
     print(json.dumps(info, indent=2))
     return info
