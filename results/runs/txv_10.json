@@ -1,0 +1,57 @@
+{
+  "run": "txv_10",
+  "model": "txv",
+  "frac": 10,
+  "seed": 42,
+  "best_epoch": 8,
+  "best_val_auroc": 0.76181,
+  "n_train": 6758,
+  "minutes": 11.2,
+  "ckpt": "/kaggle/working/ckpt/txv_10/best.pt",
+  "torch": "2.11.0+cu130",
+  "val_auroc_per_pathology": {
+    "Atelectasis": 0.7281460530805576,
+    "Cardiomegaly": 0.8496446432725218,
+    "Effusion": 0.8374959385686878,
+    "Infiltration": 0.6750109204016497,
+    "Mass": 0.7531323263080891,
+    "Nodule": 0.6324288116441645,
+    "Pneumonia": 0.7295507165923109,
+    "Pneumothorax": 0.8003736705012339,
+    "Consolidation": 0.7783760024250066,
+    "Edema": 0.854007096600992,
+    "Emphysema": 0.6788844351920773,
+    "Fibrosis": 0.7006225790302325,
+    "Pleural Thickening": 0.7531511742830339,
+    "Hernia": 0.894517602402907
+  },
+  "config": {
+    "dataset_id": "chehablab/NIHChestXR",
+    "dataset_split": "train",
+    "seed": 42,
+    "split": {
+      "mode": "patient_random",
+      "test_frac": 0.2,
+      "val_frac": 0.2
+    },
+    "subset_frac": 0.1,
+    "max_valid_age": 100,
+    "min_prevalence": 0.02,
+    "five_pathologies": [
+      "Effusion",
+      "Infiltration",
+      "Atelectasis",
+      "Cardiomegaly",
+      "Pneumothorax"
+    ],
+    "out_dir": "results/data",
+    "batch_size": 32,
+    "max_epochs": 10,
+    "patience": 3,
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "amp": true,
+    "num_workers": 2,
+    "txv_weights": "densenet121-res224-pc"
+  }
+}

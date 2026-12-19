@@ -202,6 +202,7 @@ def build_all(df_raw: pd.DataFrame, cfg: dict) -> dict:
 
     (out / "class_weights.json").write_text(json.dumps(
         {"train_100pct": class_weights(train_df), "train_10pct": class_weights(sub_df)}, indent=2))
+    df.drop(columns=["labels"]).to_csv(out / "metadata_labels.csv.gz", index=False)
     (out / "five_pathologies.txt").write_text("\n".join(cfg["five_pathologies"]) + "\n")
     summary = {
         **report, "seed": seed,
@@ -218,3 +219,10 @@ def load_splits(splits_csv: str | Path):
     t = pd.read_csv(splits_csv, dtype={"patient_id": str})
     splits = {s: g["patient_id"].tolist() for s, g in t.groupby("split")}
     return splits, t.loc[t["in_10pct"], "patient_id"].tolist()
+
+
+def load_labels_table(path: str | Path) -> pd.DataFrame:
+    """Small table (patient_id, sex, age, 14 label columns) indexed by dataset row.
+    Lets the evaluation run on any PC without downloading the images."""
+    t = pd.read_csv(path, dtype={"patient_id": str})
+    return t.set_index("row")

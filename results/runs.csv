@@ -2,3 +2,6 @@ run,model,frac,seed,best_epoch,best_val_auroc,n_train,minutes,ckpt,torch
 resnet50_10,resnet50,10,42,6,0.72104,6758,9.1,/kaggle/working/ckpt/resnet50_10/best.pt,2.11.0+cu130
 clip_probe_10,clip_probe,10,42,132,0.75302,6758,0.2,/kaggle/working/ckpt/clip_probe_10/best.pt,2.11.0+cu130
 clip_probe_100,clip_probe,100,42,125,0.77975,72091,0.8,/kaggle/working/ckpt/clip_probe_100/best.pt,2.11.0+cu130
+txv_10,txv,10,42,8,0.76181,6758,11.2,/kaggle/working/ckpt/txv_10/best.pt,2.11.0+cu130
+resnet50_100,resnet50,100,42,3,0.7985,72091,35.5,/kaggle/working/ckpt/resnet50_100/best.pt,2.11.0+cu130
+txv_100,txv,100,42,7,0.80141,72091,65.7,/kaggle/working/ckpt/txv_100/best.pt,2.11.0+cu130

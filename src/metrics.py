@@ -61,3 +61,19 @@ def bootstrap_mean_auroc(Y, preds: list, patient_ids, n_boot: int = 1000, seed: 
 def ci95(values) -> tuple:
     lo, hi = np.percentile(values, [2.5, 97.5])
     return float(lo), float(hi)
+
+
+def bootstrap_auroc_all(Y, preds: list, patient_ids, n_boot: int = 1000, seed: int = 0) -> np.ndarray:
+    """Like bootstrap_mean_auroc but keeps the 14 per-pathology AUROCs.
+    Returns (n_boot, n_models, 14); the mean AUROC of a resample is nanmean over axis 2."""
+    _, inv = np.unique(np.asarray(patient_ids), return_inverse=True)
+    order = np.argsort(inv, kind="stable")
+    groups = np.split(order, np.cumsum(np.bincount(inv))[:-1])
+    rng = np.random.default_rng(seed)
+    out = np.full((n_boot, len(preds), Y.shape[1]), np.nan)
+    for b in range(n_boot):
+        idx = np.concatenate([groups[g] for g in rng.integers(0, len(groups), len(groups))])
+        Yb = Y[idx]
+        for m, P in enumerate(preds):
+            out[b, m] = per_class_auroc(Yb, P[idx])
+    return out
