@@ -45,3 +45,21 @@ def reliability_table(y, p, n_bins: int = 10) -> pd.DataFrame:
         if m.any():
             rows.append((b, int(m.sum()), float(p[m].mean()), float(y[m].mean())))
     return pd.DataFrame(rows, columns=["bin", "n", "predicted", "observed"])
+
+
+def fit_platt(Y, z):
+    """Per-pathology scaling p = sigmoid(a*z + b), fitted on VALIDATION logits only.
+    Unlike one temperature, the bias b can undo the upward shift caused by the weighted loss.
+    (An extension beyond the spec, reported next to temperature scaling.)"""
+    from sklearn.linear_model import LogisticRegression
+
+    a, b = np.ones(z.shape[1]), np.zeros(z.shape[1])
+    for k in range(z.shape[1]):
+        lr = LogisticRegression(C=1e6, max_iter=1000).fit(z[:, [k]], Y[:, k])
+        a[k], b[k] = lr.coef_[0, 0], lr.intercept_[0]
+    return a, b
+
+
+def apply_platt(z, ab):
+    a, b = ab
+    return sigmoid(z * a + b)

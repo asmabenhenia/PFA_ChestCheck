@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.calibration import mean_ece, reliability_table, sigmoid
+from src.calibration import apply_platt, mean_ece, reliability_table, sigmoid
 from src.data import PATHOLOGIES, load_labels_table
 from src.metrics import bootstrap_auroc_all, mean_auroc, threshold_metrics
 
@@ -50,6 +50,7 @@ summary, perpath, thr_rows = [], [], []
 for m, r in enumerate(RUNS):
     z, T = Z[r], cal[r]["T"]
     Praw, Pcal = sigmoid(z), sigmoid(z / T)
+    Pp = apply_platt(z, (np.array(cal[r]["platt"]["a"]), np.array(cal[r]["platt"]["b"])))
     lo, hi = ci(mboot[:, m])
     f1s = []
     for k, n in enumerate(PATHOLOGIES):
@@ -60,7 +61,7 @@ for m, r in enumerate(RUNS):
     for k, n in enumerate(PATHOLOGIES):
         l, h = ci(boot[:, m, k]); perpath.append({"run": r, "pathology": n, "auroc": pc[k], "ci_lo": l, "ci_hi": h})
     summary.append({"run": r, "test_mean_auroc": mean_auroc(Y, z), "ci_lo": lo, "ci_hi": hi, "T": T,
-                    "ece_raw": mean_ece(Y, Praw), "ece_calibrated": mean_ece(Y, Pcal),
+                    "ece_raw": mean_ece(Y, Praw), "ece_calibrated": mean_ece(Y, Pcal), "ece_platt": mean_ece(Y, Pp),
                     "macro_f1_14": float(np.nanmean(f1s))})
 S = pd.DataFrame(summary); S.round(4).to_csv(out / "test_summary.csv", index=False)
 pd.DataFrame(perpath).round(4).to_csv(out / "test_auroc_per_pathology.csv", index=False)
@@ -95,7 +96,8 @@ plt.savefig("docs/figures/six_configurations.png", dpi=150); plt.close()
 fig, axs = plt.subplots(1, len(FIVE), figsize=(4 * len(FIVE), 4))
 for ax, n in zip(np.atleast_1d(axs), FIVE):
     k = PATHOLOGIES.index(n)
-    for P, lab_ in ((sigmoid(zs), "raw"), (Ps, "after temperature")):
+    abs_ = (np.array(cal[sel]["platt"]["a"]), np.array(cal[sel]["platt"]["b"]))
+    for P, lab_ in ((sigmoid(zs), "raw"), (Ps, "after temperature"), (apply_platt(zs, abs_), "per-pathology scaling")):
         t = reliability_table(Y[:, k], P[:, k]); ax.plot(t.predicted, t.observed, "o-", label=lab_)
     ax.plot([0, 1], [0, 1], "k--"); ax.set_title(n); ax.set_xlabel("predicted"); ax.set_ylabel("observed")
 np.atleast_1d(axs)[0].legend(); plt.tight_layout(); plt.savefig(f"docs/figures/reliability_{sel}.png", dpi=150); plt.close()

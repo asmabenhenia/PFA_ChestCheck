@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
 
-from src.calibration import fit_temperature, mean_ece, sigmoid
+from src.calibration import apply_platt, fit_platt, fit_temperature, mean_ece, sigmoid
 from src.data import PATHOLOGIES, load_labels_table
 from src.metrics import mean_auroc, per_class_auroc, youden_threshold
 
@@ -33,9 +33,11 @@ for run in RUNS:
     T = fit_temperature(Y, z)
     Pcal = sigmoid(z / T)
     thr = {n: youden_threshold(Y[:, k], Pcal[:, k])[0] for k, n in enumerate(PATHOLOGIES)}
-    cal[run] = {"T": T, "thresholds": thr}
+    ab = fit_platt(Y, z); Pp = apply_platt(z, ab)
+    cal[run] = {"T": T, "thresholds": thr, "platt": {"a": ab[0].tolist(), "b": ab[1].tolist()}}
     table.append({"run": run, "val_mean_auroc": mean_auroc(Y, z), "T": T,
-                  "val_ece_raw": mean_ece(Y, sigmoid(z)), "val_ece_calibrated": mean_ece(Y, Pcal)})
+                  "val_ece_raw": mean_ece(Y, sigmoid(z)), "val_ece_calibrated": mean_ece(Y, Pcal),
+                  "val_ece_platt": mean_ece(Y, Pp)})
     per_path.append({"run": run, **dict(zip(PATHOLOGIES, per_class_auroc(Y, z)))})
 (out / "calibration.json").write_text(json.dumps(cal, indent=2))
 pd.DataFrame(table).round(4).to_csv(out / "val_summary.csv", index=False)

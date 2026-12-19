@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.calibration import ece, fit_temperature, sigmoid
+from src.calibration import apply_platt, ece, fit_platt, fit_temperature, sigmoid
 from src.metrics import bootstrap_auroc_all
 
 
@@ -21,3 +21,12 @@ def test_bootstrap_all_shape():
     rng = np.random.default_rng(1)
     Y = (rng.random((120, 3)) < 0.4).astype(float); P = rng.random((120, 3))
     assert bootstrap_auroc_all(Y, [P, P], np.repeat(np.arange(30), 4), n_boot=5).shape == (5, 2, 3)
+
+
+def test_platt_removes_a_constant_shift():
+    rng = np.random.default_rng(2)
+    z = rng.normal(0, 1.5, (20000, 1))
+    Y = (rng.random((20000, 1)) < sigmoid(z)).astype(float)
+    a, b = fit_platt(Y, z + 2.0)  # logits shifted up by 2, like a weighted loss does
+    assert b[0] == pytest.approx(-2.0, abs=0.2) and a[0] == pytest.approx(1.0, abs=0.1)
+    assert ece(Y[:, 0], apply_platt(z + 2.0, (a, b))[:, 0]) < 0.02
