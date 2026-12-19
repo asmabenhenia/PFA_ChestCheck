@@ -1,51 +1,57 @@
-# Data and images (spec: no data or images in Git)
+# ==============================
+# Data and images (never upload datasets)
+# ==============================
 data/
-*.png
-*.jpg
-*.jpeg
+NIHChestXR/
 *.dcm
 *.parquet
 *.arrow
-# but keep figures you choose to put in docs/figures
+*.jpg
+*.jpeg
+
+# Images: exclude by default, but keep selected documentation figures
+*.png
 !docs/figures/*.png
 
-# Large files: model weights, checkpoints, extracted features
+# ==============================
+# Model weights and checkpoints
+# ==============================
 *.pt
 *.pth
 *.ckpt
 *.npy
 *.npz
+*.rar
+ckpt/
 checkpoints/
 features/
 
+# ==============================
+# Heavy local folders
+# ==============================
+chestcheck_export/
+
+# ==============================
 # Python
+# ==============================
 __pycache__/
 *.pyc
 .venv/
 venv/
+
+# ==============================
+# Jupyter
+# ==============================
 .ipynb_checkpoints/
 
+# ==============================
 # Editor and system files
+# ==============================
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Dataset - keep it out of GitHub
-NIHChestXR/
-data/
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Step 2 outputs
+# ==============================
+# Local outputs
+# ==============================
 data_metadata_clean.csv
-
-# Heavy local folders
-ckpt/
-chestcheck_export/
-NIHChestXR/

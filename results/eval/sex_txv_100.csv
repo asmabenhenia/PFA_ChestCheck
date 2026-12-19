@@ -1,0 +1,13 @@
+sex,n_images,mean_auroc,ci_lo,ci_hi,pathology,sensitivity,specificity
+M,12664.0,0.8,0.7872,0.809,,,
+M,,,,,Effusion,0.8215,0.7562
+M,,,,,Infiltration,0.6014,0.6959
+M,,,,,Atelectasis,0.7265,0.6765
+M,,,,,Cardiomegaly,0.7238,0.8512
+M,,,,,Pneumothorax,0.7516,0.7479
+F,9749.0,0.8051,0.7906,0.8147,,,
+F,,,,,Effusion,0.8554,0.7453
+F,,,,,Infiltration,0.631,0.6448
+F,,,,,Atelectasis,0.7199,0.7053
+F,,,,,Cardiomegaly,0.8285,0.8287
+F,,,,,Pneumothorax,0.8056,0.7281
