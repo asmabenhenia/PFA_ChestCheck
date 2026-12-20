@@ -1,0 +1,8 @@
+# for the Hugging Face Space (copy to the Space's requirements.txt)
+gradio
+torch
+torchxrayvision
+numpy
+pandas
+pillow
+matplotlib

@@ -32,16 +32,11 @@ model = model.to(dev).eval()
 ds, _ = load_hf_dataset(cfg["dataset_id"], cfg["dataset_split"]); tf = txv_transform()
 
 
+from src.gradcam import gradcam_map
+
+
 def cam(x, k):
-    fmap = model.features(x)               # (1, 1024, 7, 7)
-    act = F.relu(fmap); act.retain_grad()  # not in place, so the gradient is exact
-    logits = model.classifier(F.adaptive_avg_pool2d(act, (1, 1)).flatten(1))
-    model.zero_grad(); logits[0, k].backward()
-    w = act.grad.mean(dim=(2, 3), keepdim=True)
-    c = F.relu((w * act).sum(1, keepdim=True))
-    c = F.interpolate(c, size=(224, 224), mode="bilinear", align_corners=False)[0, 0]
-    c = (c - c.min()) / (c.max() - c.min() + 1e-8)
-    return c.detach().cpu().numpy(), logits.detach()
+    return gradcam_map(model, x, k)
 
 
 ex = pd.read_csv(a.examples); fig, axs = plt.subplots(2, 4, figsize=(16, 8.4)); axs = axs.ravel()
