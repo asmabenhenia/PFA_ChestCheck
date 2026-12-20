@@ -26,22 +26,28 @@ NOTE = ("A flag can appear at a low probability: most pathologies are rare, and 
 
 
 def analyze(file_path, pathology):
-    img, errors, warnings = validate_file(file_path)
+    path = file_path if isinstance(file_path, str) or file_path is None else getattr(file_path, "name", None)
+    img, errors, warnings = validate_file(path)
     if errors:
-        return pd.DataFrame(columns=["Pathology", "Probability (%)", "Status"]), "**Error:** " + " ".join(errors), None
+        return pd.DataFrame(columns=["Pathology", "Probability (%)", "Status"]), "**Error:** " + " ".join(errors), None, None
     x = TF(img.resize((224, 224))).unsqueeze(0).to(DEVICE)
     cam, logits = gradcam_map(MODEL, x, NAMES.index(pathology))
     rows = decide(logits[0].cpu().numpy(), BUNDLE)
     flagged = [r[0] for r in rows if r[2] == "flagged"]
     unsure = [r[0] for r in rows if r[2].startswith("uncertain")]
-    msg = ["**Flagged:** " + (", ".join(flagged) if flagged else "No Finding (nothing flagged)")]
+    if flagged:
+        msg = ["**Flagged:** " + ", ".join(flagged)]
+    elif unsure:
+        msg = ["**Nothing flagged with confidence.** Some findings are uncertain (below): this is NOT a 'No Finding' result."]
+    else:
+        msg = ["**No Finding** (no pathology flagged)."]
     if unsure:
         msg.append("**Uncertain, medical opinion needed:** " + ", ".join(unsure))
     msg += ["**Warning:** " + w for w in warnings] + [NOTE, "*" + DISCLAIMER + "*"]
     base = np.asarray(img.resize((224, 224)).convert("RGB"), dtype=np.float32) / 255
     heat = matplotlib.colormaps["jet"](cam)[..., :3]
     overlay = Image.fromarray((np.clip(0.6 * base + 0.4 * heat, 0, 1) * 255).astype(np.uint8))
-    return pd.DataFrame(rows, columns=["Pathology", "Probability (%)", "Status"]), "\n\n".join(msg), overlay
+    return pd.DataFrame(rows, columns=["Pathology", "Probability (%)", "Status"]), "\n\n".join(msg), overlay, img
 
 
 try:
@@ -52,14 +58,15 @@ with demo:
     gr.Markdown("# ChestCheck\nUpload a frontal chest X-ray (JPG or PNG). " + DISCLAIMER)
     with gr.Row():
         with gr.Column():
-            inp = gr.Image(type="filepath", label="Chest X-ray (JPG or PNG)", image_mode="L")
+            inp = gr.File(label="Chest X-ray (JPG or PNG)", file_count="single", type="filepath")  # raw file: every check of validate_file applies
             sel = gr.Dropdown(NAMES, value="Effusion", label="Heat map for this pathology")
             btn = gr.Button("Analyze")
+            preview = gr.Image(label="Image as analyzed", interactive=False)
         with gr.Column():
             msg = gr.Markdown()
             out_img = gr.Image(label="Grad-CAM heat map")
     table = gr.Dataframe(label="Calibrated probabilities", interactive=False)
-    btn.click(analyze, [inp, sel], [table, msg, out_img])
+    btn.click(analyze, [inp, sel], [table, msg, out_img, preview])
 
 if __name__ == "__main__":
     demo.launch()

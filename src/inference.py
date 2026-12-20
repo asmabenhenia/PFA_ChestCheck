@@ -30,7 +30,7 @@ def decide(z, b: dict) -> list:
     rows = []
     for k, name in enumerate(b["pathologies"]):
         if abs(z[k] - zthr[k]) <= d:
-            status = "uncertain, medical opinion needed"
+            status = "uncertain, medical opinion needed (" + ("above" if z[k] >= zthr[k] else "below") + " threshold)"
         else:
             status = "flagged" if z[k] >= zthr[k] else "not flagged"
         rows.append((name, round(float(p[k]) * 100, 1), status))
