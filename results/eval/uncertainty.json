@@ -1,0 +1,6 @@
+{
+  "model": "txv_100",
+  "d_logit": 0.5,
+  "target_share": 0.2,
+  "rule": "uncertain if |raw logit - raw threshold| <= d_logit (set on validation)"
+}
